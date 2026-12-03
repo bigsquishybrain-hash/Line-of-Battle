@@ -1,0 +1,16 @@
+{
+  "name": "Line of Battle Rules Assistant",
+  "short_name": "Line of Battle",
+  "description": "Turn tracker, fire, charge, morale and command calculators, searchable series and game rules, errata and player aid charts for MMP's Line of Battle. Works offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#2c3e6b",
+  "theme_color": "#2c3e6b",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
