@@ -4,7 +4,7 @@
    app.js is assembled from tools/src/p*.js by tools/assemble.py. */
 (function(){
 "use strict";
-var VERSION = "1.3.0";
+var VERSION = "1.4.0";
 var D = document, R = (window.LB_RULES || []).concat(window.LB_DOCS || []), CH = window.LB_CHARTS || [], SOP = window.LB_SOP || [], ER = window.LB_ERR || [], BOOKS = window.LB_BOOKS || {};
 var BYN = {}; R.forEach(function(s, i){ s.i = i; BYN[s.n] = s; });
 var CHB = {}; CH.forEach(function(c){ CHB[c.id] = c; });
@@ -69,10 +69,13 @@ function drawOpts(){
 $("optG").addEventListener("change", function(e){ var k = e.target.dataset.opt; if(k){ OPT[k] = e.target.checked; modeChanged(); } });
 D.addEventListener("click", function(e){ if(!e.target.closest("#optDD")) $("optDD").open = false; });
 $("optDD").addEventListener("toggle", function(){ if(this.open){ var p = $("optG"); p.classList.remove("r"); if(this.getBoundingClientRect().left + Math.min(340, innerWidth * .86) > innerWidth - 8) p.classList.add("r"); } });
-function drawScSel(){ var l = SCENS[GAME] || [], cur = store.get("scen_" + GAME, "");
-  $("scSel").innerHTML = l.length ? "<option value=''>None picked</option>" + l.map(function(n){ var s = BYN[n]; return "<option value='" + n + "'>" + esc(n.replace(/^\S+ /, "") + " " + (s ? s.t : "")) + "</option>"; }).join("") : "<option value=''>Pick a game first</option>";
-  $("scSel").disabled = !l.length; $("scSel").value = l.indexOf(cur) >= 0 ? cur : ""; }
-$("scSel").onchange = function(){ store.set("scen_" + GAME, this.value); if(this.value) openRule(this.value); };
+var CUST = window.LOB_CUST || {};
+function drawScSel(){ var l = SCENS[GAME] || [], cur = store.get("scen_" + GAME, ""), cu = CUST[GAME] || [];
+  $("scSel").innerHTML = l.length ? "<option value=''>None picked</option>" + l.map(function(n){ var s = BYN[n]; return "<option value='" + n + "'>" + esc(n.replace(/^\S+ /, "") + " " + (s ? s.t : "")) + "</option>"; }).join("") + cu.map(function(c){ return "<option value='" + c.id + "'>" + esc(c.t) + "</option>"; }).join("") : "<option value=''>Pick a game first</option>";
+  $("scSel").disabled = !l.length; $("scSel").value = (l.indexOf(cur) >= 0 || cu.some(function(c){ return c.id === cur; })) ? cur : ""; }
+$("scSel").onchange = function(){ store.set("scen_" + GAME, this.value); var cs = (CUST[GAME] || []).filter(function(c){ return c.id === this.value; }, this)[0];
+  if(cs){ $("drawer").dataset.n = ""; $("drTitle").textContent = cs.t; $("drBody").innerHTML = "<div class='small muted' style='margin-bottom:6px'>Custom scenario, not in the rules booklets.</div><div style='white-space:pre-wrap'>" + esc(cs.x) + "</div>"; $("drBack").hidden = true; $("drawer").hidden = false; $("drBody").scrollTop = 0; }
+  else if(this.value) openRule(this.value); };
 drawOpts(); drawScSel();
 
 /* ---------- rule refs ---------- */
