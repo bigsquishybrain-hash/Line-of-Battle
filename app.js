@@ -4,7 +4,7 @@
    app.js is assembled from tools/src/p*.js by tools/assemble.py. */
 (function(){
 "use strict";
-var VERSION = "1.0.0";
+var VERSION = "1.3.0";
 var D = document, R = (window.LB_RULES || []).concat(window.LB_DOCS || []), CH = window.LB_CHARTS || [], SOP = window.LB_SOP || [], ER = window.LB_ERR || [], BOOKS = window.LB_BOOKS || {};
 var BYN = {}; R.forEach(function(s, i){ s.i = i; BYN[s.n] = s; });
 var CHB = {}; CH.forEach(function(c){ CHB[c.id] = c; });
@@ -55,12 +55,25 @@ function myOpts(){ return OPTS.filter(function(o){ return !o[1] || o[1] === GAME
 function optCount(){ return myOpts().filter(function(o){ return OPT[o[0]]; }).length; }
 function gameText(){ return GB[GAME][1]; }
 var MODEW = [];
-function modeChanged(){ store.set("game", GAME); store.set("opt", OPT); store.set("night", NIGHT); $("mOpt").textContent = optCount() + " optional rule" + (optCount() === 1 ? "" : "s") + " on"; MODEW.forEach(function(f){ try{ f(); }catch(e){} }); }
+function modeChanged(){ store.set("game", GAME); store.set("opt", OPT); store.set("night", NIGHT); drawOpts(); drawScSel(); MODEW.forEach(function(f){ try{ f(); }catch(e){} }); }
 $("mGame").innerHTML = GAMES.map(function(g){ return "<option value='" + g[0] + "'" + (g[0] === GAME ? " selected" : "") + ">" + esc(g[1]) + "</option>"; }).join("");
 $("mGame").onchange = function(){ GAME = this.value; modeChanged(); };
 $("mNight").checked = NIGHT; $("mNight").onchange = function(){ NIGHT = this.checked; modeChanged(); };
-$("mOpt").onclick = function(e){ e.preventDefault(); show("rules"); setTimeout(function(){ var o = $("optBox"); if(o){ o.open = true; o.scrollIntoView({block: "start"}); } }, 30); };
-$("mOpt").textContent = optCount() + " optional rules on";
+var SCENS = {NBH: ["NBH 4.1","NBH 4.2","NBH 4.3","NBH 4.4","NBH 5.1","NBH 5.2","NBH 5.3","NBH 5.4"], LCV: ["LCV 2.0","LCV 6.0"],
+  TTW: ["TTW 6.1","TTW 6.2","TTW 6.3","TTW 6.4","TTW 6.5","TTW 6.6","TTW 6.7","TTW 6.8","TTW 6.9","TTW 6.10","TTW 6.11","TTW 6.12"], NTB: ["NTB 6.1","NTB 6.2","NTB 6.3","NTB 6.4","NTB 6.5","NTB 6.6","NTB 6.7","NTB 6.8"]};
+function drawOpts(){
+  var m = myOpts();
+  $("mOpt").textContent = optCount() + " optional rule" + (optCount() === 1 ? "" : "s");
+  $("optG").innerHTML = "<div class='oh'>Optional rules for " + esc(gameText()) + ". Ticked rules count as in play for search, the rule viewer and Ask.</div>" + m.map(function(o){ var s = BYN[o[0]]; return "<label><input type='checkbox' data-opt='" + esc(o[0]) + "'" + (OPT[o[0]] ? " checked" : "") + "> <span>" + esc(o[0]) + " " + esc(s ? s.t : o[2]) + "</span></label>"; }).join("");
+}
+$("optG").addEventListener("change", function(e){ var k = e.target.dataset.opt; if(k){ OPT[k] = e.target.checked; modeChanged(); } });
+D.addEventListener("click", function(e){ if(!e.target.closest("#optDD")) $("optDD").open = false; });
+$("optDD").addEventListener("toggle", function(){ if(this.open){ var p = $("optG"); p.classList.remove("r"); if(this.getBoundingClientRect().left + Math.min(340, innerWidth * .86) > innerWidth - 8) p.classList.add("r"); } });
+function drawScSel(){ var l = SCENS[GAME] || [], cur = store.get("scen_" + GAME, "");
+  $("scSel").innerHTML = l.length ? "<option value=''>None picked</option>" + l.map(function(n){ var s = BYN[n]; return "<option value='" + n + "'>" + esc(n.replace(/^\S+ /, "") + " " + (s ? s.t : "")) + "</option>"; }).join("") : "<option value=''>Pick a game first</option>";
+  $("scSel").disabled = !l.length; $("scSel").value = l.indexOf(cur) >= 0 ? cur : ""; }
+$("scSel").onchange = function(){ store.set("scen_" + GAME, this.value); if(this.value) openRule(this.value); };
+drawOpts(); drawScSel();
 
 /* ---------- rule refs ---------- */
 function refA(n, lab){ var s = BYN[n]; return "<a class='ref" + (s ? "" : " dead") + "' data-r='" + esc(n) + "'>" + esc(lab || (s && s.b !== "s" ? (dispN(s) ? n : label(s)) : n)) + "</a>"; }
@@ -644,21 +657,14 @@ function topsOf(b){ return R.filter(function(s){ return s.b === b && !s.par; });
 TABS.rules = function(el){
   el.innerHTML = "<div class='card'><input type='search' id='rq' placeholder='Search the rules, e.g. closing roll, fluke stoppage, 9.4' autocomplete='off'>" +
     "<div class='row small' style='margin-top:6px'><label class='chk'><input type='checkbox' id='rAll'> Include rules not in play (other games, optional rules off)</label></div><div id='rres' style='margin-top:8px'></div></div>" +
-    "<details class='card' id='optBox'><summary><b>Optional rules</b> <span class='small muted' id='optN'></span></summary><p class='small muted'>Ticked optional rules count as in play for search, the rule viewer and Ask. Game optionals show only for the game picked at the top.</p><div class='optgrid' id='optG'></div></details>" +
     "<div class='card' id='rtree'></div>" +
     "<details class='card'><summary><b>v3.0 Errata</b> <span class='small muted'>(" + ER.length + " entries, list dated 17 Sep 26)</span></summary><div id='errL'></div></details>" +
     "<div class='card'><h2>Errata, clarifications and updates</h2><ul id='docL'></ul></div>";
-  function drawOpts(){
-    $("optG").innerHTML = myOpts().map(function(o){ var s = BYN[o[0]]; return "<label class='chk small'><input type='checkbox' data-opt='" + esc(o[0]) + "'" + (OPT[o[0]] ? " checked" : "") + "> " + esc(o[0]) + " " + esc(s ? s.t : o[2]) + "</label>"; }).join("");
-    $("optN").textContent = optCount() + " on";
-  }
   function drawTree(){
     $("rtree").innerHTML = "<h2>Series Rules v3.0 <a class='cref' data-page='v3-1'>Page scans</a> <a class='cref' data-page='tab-1'>Charts &amp; Tables scans</a></h2>" +
       "<p class='small muted'>Game rules trump Series Rules (1.2). Your game's own rules are on the <a href='#' data-go='game'>Game tab</a>.</p>" + treeHtml(topsOf("s"));
     $("docL").innerHTML = R.filter(function(s){ return s.b === "doc"; }).map(function(s){ return "<li class='" + (inPlay(s.n) ? "" : "off") + "'>" + refA(s.n, s.t) + (s.g ? " <span class='tag adv'>" + s.g + "</span>" : "") + "</li>"; }).join("");
-    drawOpts();
   }
-  $("optG").addEventListener("change", function(e){ var k = e.target.dataset.opt; if(k){ OPT[k] = e.target.checked; modeChanged(); } });
   $("errL").innerHTML = ER.map(function(x){ return "<div class='errbox'><b>" + refA(x.n) + " " + esc(x.k) + "</b><div>" + linkText(x.x) + "</div></div>"; }).join("");
   $("rtree").addEventListener("click", function(e){ var li = e.target.closest("li[data-r]"); if(li) openRule(li.dataset.r); });
   var tm = null;
