@@ -180,7 +180,7 @@ TABS.fire = function(el){
     out.innerHTML = h;
   }
   el.addEventListener("input", function(e){
-    var t = e.target, v = t.type === "checkbox" ? t.checked : t.type === "number" ? num(t.value) : t.value;
+    var t = e.target, v = t.type === "checkbox" ? t.checked : t.type === "number" ? (t.value === "" ? "" : num(t.value)) : t.value;
     if(t.dataset.c){ st.cl[t.dataset.c] = v; }
     else if(t.dataset.o){ st.ov[t.dataset.o] = v; }
     else if(t.dataset.f){ st.f[t.dataset.f] = v; if(t.dataset.f === "kind"){ save(); form(); return; } }

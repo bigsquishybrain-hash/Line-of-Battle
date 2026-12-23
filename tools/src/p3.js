@@ -97,7 +97,7 @@ TABS.morale = function(el){
   function calcR(){ var o = $("rOut"); if(!o) return; var r = st.rr; if(!r.roll){ o.innerHTML = ""; return; } var t = r.roll + num(r.lmv), ok = t >= 5;
     o.innerHTML = rollBox(ok ? "pass" : "fail", "Die " + r.roll + " + " + num(r.lmv) + " = " + t, ok ? "Rallies to DG" : "Stays Routed", ok ? "Set its Facing and Formation as desired." : "Within 5 hexes of enemy Combat Units: retreat until at least 6 hexes away (step 4)."); }
   el.addEventListener("input", function(e){
-    var t = e.target, v = t.type === "checkbox" ? t.checked : t.type === "number" ? num(t.value) : t.value;
+    var t = e.target, v = t.type === "checkbox" ? t.checked : t.type === "number" ? (t.value === "" ? "" : num(t.value)) : t.value;
     if(t.dataset.m){ st.m[t.dataset.m] = v; if(t.dataset.m === "charge"){ save(); form(); return; } }
     else if(t.dataset.l){ st.ll[t.dataset.l] = v; }
     else if(t.dataset.r){ st.rr[t.dataset.r] = v; }
@@ -177,7 +177,7 @@ TABS.command = function(el){
     o.innerHTML = rollBox(r === 1 ? "fail" : r <= 3 ? "mid" : "pass", "Die " + r, r === 1 ? "None" : r <= 3 ? "Half MA" : "Full MA",
       r === 1 ? "The Brigade's units have no MA: 3 nominal MPs are only for Fires and no other function." : r <= 3 ? "Half results do not give the nominal 3 MPs; use available MPs normally but rated against the full MA." : "Normal Activities."); }
   el.addEventListener("input", function(e){
-    var t = e.target, v = t.type === "checkbox" ? t.checked : t.type === "number" ? num(t.value) : t.value;
+    var t = e.target, v = t.type === "checkbox" ? t.checked : t.type === "number" ? (t.value === "" ? "" : num(t.value)) : t.value;
     function die(n, lo, hi){ n = Math.round(num(n)); return n >= lo && n <= hi ? n : null; }
     if(t.dataset.cr) st.cr[t.dataset.cr] = v; else if(t.dataset.od){ st.od[t.dataset.od] = v; if(t.dataset.od === "army"){ save(); form(); return; } }
     else if(t.dataset.fs) st.fs[t.dataset.fs] = v; else if(t.dataset.rc) st.rc[t.dataset.rc] = v;
